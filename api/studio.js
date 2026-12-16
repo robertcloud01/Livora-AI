@@ -32,7 +32,7 @@ if(!r.ok)return fail(401,'Não foi possível entrar. Confira o usuário e a senh
 let data=await r.json();cookie(data.access_token,data.expires_in);return res.json({user})}
 let token=cookies['__Host-livora']
 if(path==='logout'&&post){cookie();if(token)await call('/auth/v1/logout?scope=local',{},'POST',token).catch(()=>{});return res.json({ok:true})}
-if(path==='admin'||['research','image','status'].includes(path)){
+if(path==='admin'||(path==='config'&&req.query.admin==='1')||['research','image','status'].includes(path)){
 const password=process.env.STUDIO_PASSWORD
 const supplied=Buffer.from(req.headers.authorization||''),expected=Buffer.from('Basic '+Buffer.from('admin:'+password).toString('base64'))
 if(!password||supplied.length!==expected.length||!timingSafeEqual(supplied,expected)){res.setHeader('WWW-Authenticate','Basic realm="Livora Studio"');return res.status(401).send('Acesso restrito')}

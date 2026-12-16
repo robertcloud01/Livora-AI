@@ -13,6 +13,7 @@ ${d.layout==='poster'?'figure{width:100%;inset:0;mask-image:linear-gradient(90de
 @media(max-width:620px){h1{font-size:${d.size*1.4}vw}article>div{width:100%}${d.layout!=='split'?'article{padding-block:20%}figure{opacity:.22;height:100%}':''}}
 ${editable?'[data-key]:hover{outline:2px dashed #976aff;outline-offset:4px;cursor:text}':''}`
 doc.head.append(style)
+if(d.module&&d.showModule!==false)find('#s6').insertAdjacentHTML('beforebegin',feature(d.module,d.options))
 if(pic)find('img').alt=d.alt
 let mark=(el,k)=>{if(el&&editable)el.dataset.key=k}
 for(let [s,k] of Object.entries({'strong':'brand','small':'tag','h1':'title','article p':'intro','#s3 p':'about','#s4 p':'how','summary':'faq','details p':'answer','#s6 h2':'end'}))mark(find(s),k)
@@ -32,7 +33,13 @@ else if(a)doc.getElementById(a.getAttribute('href').slice(1))?.scrollIntoView()}
 $('editnow').onclick=()=>field('title');$('contact').onclick=()=>field('link')
 function controls(){
 for(let k in defaults)$(k).value=d[k]
-$('parts').replaceChildren();$('headings').replaceChildren()
+$('parts').replaceChildren()
+if(d.module){let label=document.createElement('label');label.innerHTML='<input type=checkbox style="width:auto"> Seletor interativo do modelo';label.firstChild.checked=d.showModule!==false;label.firstChild.onchange=e=>{d.showModule=e.target.checked;draw()};$('parts').append(label)
+let fields=document.createElement('details');fields.innerHTML='<summary>Editar seletor</summary>'
+let values=feature(d.module,d.options,true)
+if(Array.isArray(values))values.forEach((v,i)=>{let l=document.createElement('label'),input=document.createElement('input');l.textContent=i===0?'Título':i===1?'Instrução':['Opção','Resultado','Descrição'][(i-2)%3]+' '+(1+Math.floor((i-2)/3));input.value=v;input.oninput=()=>{values[i]=input.value;d.options=values;draw()};l.append(input);fields.append(l)})
+$('parts').append(fields)}
+$('headings').replaceChildren()
 for(let [j,i] of [...d.order,6].entries()){
 let row=document.createElement('div');row.className='layer';row.innerHTML='<input type=checkbox aria-label="Mostrar seção"><span></span>'
 row.querySelector('span').textContent=d.labels[i];let box=row.firstChild;box.checked=d.on[i];box.onchange=()=>{d.on[i]=box.checked;draw()}
@@ -46,7 +53,7 @@ function galleries(){$('galleries').replaceChildren()
 for(let host of ['awwwards.com','land-book.com','siteinspire.com','godly.website','onepagelove.com','lapa.ninja']){
 let a=document.createElement('a');a.href='https://www.google.com/search?q='+encodeURIComponent('site:'+host+' '+(d.niche||d.tag)+' website design');a.target='_blank';a.rel='noopener';a.textContent=host+' ↗';$('galleries').append(a)}}
 let conf={}
-fetch('/config').then(x=>x.json()).then(x=>conf=x).catch(()=>{}).finally(()=>{
+fetch(location.pathname==='/admin'?'/config?admin=1':'/config').then(x=>x.json()).then(x=>conf=x).catch(()=>{}).finally(()=>{
 $('webstate').textContent=conf.web?'Pesquisa por API disponível. Uso cobrado pela OpenAI.':'Busca manual disponível acima. A pesquisa automática requer OPENAI_API_KEY no servidor.'
 $('hfstate').textContent=conf.hf?'Geração por API disponível. Consome saldo.':'Configure HF_API_KEY no servidor ou copie o prompt, gere no Higgsfield e importe abaixo.'})
 async function post(path,data){let r=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json','X-Studio':'livora'},body:JSON.stringify(data)});let x=await r.json();if(!r.ok)throw Error(x.error);return x}
@@ -125,7 +132,7 @@ let draft=JSON.parse(sessionStorage.getItem('draft')||'{}')
 if(draft.brief){
 d.brief=draft.brief;d.brand=draft.brand||'Minha marca';local()
 if(['terra','pace','mira'].includes(draft.theme)){
-const theme=draft.theme
+const theme=d.module=draft.theme
 d.tag=draft.tag;d.title=draft.title;d.intro=draft.brief;d.layout='poster';d.style=theme==='mira'?2:0;d.font=theme==='pace'?'Arial':'Georgia';d.color={terra:'#efe5c9',mira:'#c67e96',pace:'#d5ff34'}[theme]
 const services={terra:['Casa Pátio','Casa Horizonte','Casa Bosque'],pace:['Terça · 3 km','Quinta · 5 km','Sábado · 10 km'],mira:['Espuma suave','Sérum névoa','Creme nuvem']}[theme]
 ;[d.one,d.two,d.three]=services;d.about=d.brief;d.alt=draft.tag
