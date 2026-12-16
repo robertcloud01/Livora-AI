@@ -1,0 +1,6 @@
+{
+ "buildCommand":"npm run build",
+ "outputDirectory":"public",
+ "functions":{"api/studio.js":{"maxDuration":90}},
+ "rewrites":[{"source":"/","destination":"/api/studio"},{"source":"/:route","destination":"/api/studio?route=:route"}]
+}

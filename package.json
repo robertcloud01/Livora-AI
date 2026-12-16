@@ -1,0 +1,11 @@
+{
+  "name": "livora-ai",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bash scripts/build.sh",
+    "validate": "node scripts/validate-artifact.mjs",
+    "dev": "node scripts/dev.mjs",
+    "test": "node scripts/validate-artifact.mjs && node scripts/test.mjs && node scripts/vercel-test.mjs"
+  }
+}
