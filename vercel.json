@@ -3,5 +3,5 @@
  "buildCommand":"npm run build",
  "outputDirectory":"public",
  "functions":{"api/studio.js":{"maxDuration":90}},
- "rewrites":[{"source":"/","destination":"/api/studio"},{"source":"/:route","destination":"/api/studio?route=:route"}]
+ "rewrites":[{"source":"/:route(editor|admin|login|signup|logout|projects|me|config|image|status|research|app.js)","destination":"/api/studio?route=:route"}]
 }

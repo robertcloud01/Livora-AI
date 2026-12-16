@@ -1,3 +1,4 @@
+const studioCache=location.pathname==="/admin"?localStorage:{}
 const $=id=>document.getElementById(id),frame=document.querySelector('iframe'),msg=t=>$('status').textContent=t
 const models=[
 ['musical áudio audio som música podcasts mixagem','Produção musical','O som da sua|identidade.','Da primeira ideia à mixagem final, criamos experiências sonoras para artistas e marcas.','Produção musical','Sound design','Mixagem e masterização'],
@@ -9,7 +10,7 @@ const models=[
 ['software saas programação tecnologia sistemas aplicativos','Soluções digitais','Menos rotina,|mais tempo.','Conecte suas ferramentas e simplifique o trabalho da equipe.','Automação','Integrações','Sistemas sob medida']]
 const keys=['tag','title','intro','one','two','three','cta','link','about','how','faq','answer','end']
 const names=['Categoria','Título (use | para quebrar linha)','Descrição','Serviço 1','Serviço 2','Serviço 3','Botão','Link https:// ou mailto:','Sobre','Processo','Pergunta','Resposta','Chamada final']
-let d=JSON.parse(localStorage.livora||'null')||{brand:$('brand').value,brief:$('brief').value,style:0,color:'#acff51',on:Array(7).fill(true)},pic=''
+let d=JSON.parse(studioCache.livora||'null')||{brand:$('brand').value,brief:$('brief').value,style:0,color:'#acff51',on:Array(7).fill(true)},pic=''
 function local(){
 let words=d.brief.toLowerCase().split(/[^a-zÀ-ÿ]+/i),score=m=>m[0].split(' ').filter(x=>words.includes(x)).length,m=models.slice().sort((a,b)=>score(b)-score(a))[0]
 let v=score(m)?m.slice(1):['Apresentamos',d.brand,d.brief.split(/[.!?]/)[0],'Atendimento','Planejamento','Execução']
@@ -35,7 +36,7 @@ return `<!doctype html><html lang="pt-BR"><meta charset=utf-8><meta name=viewpor
 </style><main><header><strong><i><u></u><u></u><u></u></i>${brand}</strong><nav>${[1,2,5].filter(i=>on[i]).map(i=>'<a href="#s'+(i+1)+'">'+sections[i]+'</a>').join('')}</nav></header>
 <article><figure>${pic?'<img alt="" src="'+pic+'">':art}</figure><div><small>${tag}</small><h1>${title.replace('|','<br><em>')}</em></h1><p>${intro}</p>${btn}</div></article></main>
 ${['',[a,b,c].map((x,i)=>'<h3>0'+(i+1)+'　　 '+x+'</h3>').join(''),'<p>'+about+'</p>','<p>'+how+'</p>','<details><summary>'+q+'</summary><p>'+r+'</p></details>',url==='#s6'?'':btn].map((x,i)=>i&&on[i]?'<section id="s'+(i+1)+'"><h2>'+(i===5?end:sections[i])+'</h2>'+x+'</section>':'').join('')}${on[6]?'<footer>© '+brand+'</footer>':''}</html>`}
-function draw(){localStorage.livora=JSON.stringify(d);let y=frame.contentWindow.scrollY;frame.onload=()=>{frame.contentWindow.scrollTo(0,y);wire()};frame.srcdoc=page(true).replace('<main>','<base href="about:srcdoc"><main>')}
+function draw(){studioCache.livora=JSON.stringify(d);let y=frame.contentWindow.scrollY;frame.onload=()=>{frame.contentWindow.scrollTo(0,y);wire()};frame.srcdoc=page(true).replace('<main>','<base href="about:srcdoc"><main>')}
 function sync(){
 $('brand').value=d.brand;$('brief').value=d.brief;$('stylepick').selectedIndex=d.style
 $('fields').innerHTML=''
@@ -52,7 +53,7 @@ $('mobile').onclick=$('desktop').onclick=e=>{let m=e.currentTarget.id==='mobile'
 $('expand').onclick=()=>document.querySelector('#expand span').textContent=document.body.classList.toggle('hide')?'Voltar':'Expandir'
 $('upload').onchange=e=>{let f=e.target.files[0];if(!f)return;let reader=new FileReader;reader.onload=()=>{pic=reader.result;draw();msg('Imagem temporária. Exporte antes de sair.')};reader.readAsDataURL(f)}
 $('clearpic').onclick=()=>{pic='';$('upload').value='';draw()}
-$('newp').onclick=()=>{if(confirm('Substituir o projeto atual? Exporte antes de continuar.')){delete localStorage.livora;location.reload()}}
+$('newp').onclick=()=>{if(confirm('Substituir o projeto atual? Exporte antes de continuar.')){delete studioCache.livora;location.reload()}}
 $('save').onclick=()=>{if(!/^(https:\/\/|mailto:).+/i.test(d.link)){tab(1);$("edit").open=true;let el=$('fields').querySelectorAll('textarea')[7];el.focus();el.placeholder='https://wa.me/55...';msg('Adicione o link de contato antes de exportar.');return}let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([page()],{type:'text/html;charset=utf-8'}));a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 $('generate').onclick=async()=>{
 if(!d.brand.trim()||!d.brief.trim())return msg('Preencha a marca e o projeto.')

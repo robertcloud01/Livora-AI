@@ -71,27 +71,27 @@ let reader=new FileReader;reader.onload=()=>{pic=reader.result;controls();draw()
 $('upload').onchange=e=>{try{if(e.target.files[0])setPic(e.target.files[0])}catch(e){$('hfstate').textContent=e.message}}
 $('clearpic').onclick=()=>{pic='';$('upload').value='';controls();draw()}
 $('make').onclick=async()=>{
-let out=$('hfstate'),job=JSON.parse(localStorage.livoraJob||'null')
+let out=$('hfstate'),job=JSON.parse(studioCache.livoraJob||'null')
 if(!conf.hf)return out.textContent='Falta HF_API_KEY. Use o prompt no Higgsfield e importe a imagem.'
 if(!job&&!d.promptbox.trim())return out.textContent='Crie um prompt primeiro.'
 if(!job&&!confirm('Gerar uma imagem usando saldo do Higgsfield?'))return
 $('make').disabled=true
-try{if(!job){out.textContent='Enviando…';job=await post('image',{prompt:d.promptbox});localStorage.livoraJob=JSON.stringify(job)}
+try{if(!job){out.textContent='Enviando…';job=await post('image',{prompt:d.promptbox});studioCache.livoraJob=JSON.stringify(job)}
 for(let i=0;i<32;i++){
 out.textContent='Acompanhando imagem · '+(i+1);await new Promise(r=>setTimeout(r,Math.min(6000,1500+i*500)))
 let x=await post('status',job)
-if(['failed','nsfw','canceled','completed'].includes(x.status)){delete localStorage.livoraJob
+if(['failed','nsfw','canceled','completed'].includes(x.status)){delete studioCache.livoraJob
 if(x.status!=='completed'||!x.url?.startsWith('https://'))throw Error('Resultado: '+x.status)
 out.textContent='Imagem pronta. ';let a=document.createElement('a');a.href=x.url;a.target='_blank';a.rel='noopener';a.textContent='Abrir imagem ↗';out.append(a)
 try{setPic(await (await fetch(x.url,{credentials:'omit'})).blob())}catch{out.append(' Baixe e importe abaixo.')}return}}
 out.textContent='Ainda em processamento. Clique novamente para consultar sem reenviar.'
-}catch(e){out.textContent=e.message}finally{$('make').disabled=false;$('make').textContent=localStorage.livoraJob?'Consultar imagem':'Gerar capa no Higgsfield'}}
-if(localStorage.livoraJob)$('make').textContent='Consultar imagem'
+}catch(e){out.textContent=e.message}finally{$('make').disabled=false;$('make').textContent=studioCache.livoraJob?'Consultar imagem':'Gerar capa no Higgsfield'}}
+if(studioCache.livoraJob)$('make').textContent='Consultar imagem'
 $('backup').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({d,pic})],{type:'application/json'}));a.download='livora-projeto.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 $('restore').onchange=async e=>{try{let f=e.target.files[0];if(!f||f.size>22000000)throw Error()
 let {d:x,pic:p}=JSON.parse(await f.text())
 if(![...keys,'brief','brand',...Object.keys(defaults)].every(k=>typeof x[k]===typeof d[k])||!/^#[a-f0-9]{6}$/i.test(x.color)||![0,1,2].includes(x.style)||!['Arial','Georgia','Verdana','Courier New'].includes(x.font)||!Array.isArray(x.order)||[...x.order].sort().join()!=='1,2,3,4'||!x.order.every(Number.isInteger)||!Array.isArray(x.labels)||x.labels.length!==7||!x.labels.every(s=>typeof s==='string')||!Array.isArray(x.on)||!x.on[5]||p!==''&&!/^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(p))throw Error()
-if(confirm('Substituir o projeto atual pelo arquivo selecionado?')){localStorage.livora=JSON.stringify(x);d=x;pic=p;sync()}}catch{alert('Arquivo inválido ou grande demais.')}e.target.value=''}
+if(confirm('Substituir o projeto atual pelo arquivo selecionado?')){studioCache.livora=JSON.stringify(x);d=x;pic=p;sync()}}catch{alert('Arquivo inválido ou grande demais.')}e.target.value=''}
 $('audit').onclick=async()=>{
 let report=[],markup=page()
 $('audit').disabled=true
@@ -102,4 +102,53 @@ report.push((overflow?'⚠ Excesso de largura em ':'✓ Largura de ')+width+' px
 report.push(/^https:\/\/[^\s/]+|^mailto:[^@]+@/.test(d.link)?'✓ Contato preenchido':'⚠ Revise o link de contato',d.title.trim()&&d.brand.trim()&&d.cta.trim()?'✓ Marca, título e botão preenchidos':'⚠ Há conteúdo obrigatório vazio')
 if(pic&&!d.alt.trim())report.push('⚠ Descreva a imagem de capa')
 $('checklist').textContent=report.join('\n')}finally{$('audit').disabled=false}}
-sync()
+startStudio()
+async function startStudio(){
+const admin=location.pathname==='/admin'
+let id=new URLSearchParams(location.search).get('id'),owner,previous
+const hash=()=>JSON.stringify(d)+pic
+const note=document.createElement('div');note.id='cloudstate';note.setAttribute('role','status');document.querySelector('.tabs').after(note)
+if(admin){sync();return}
+document.body.classList.add('loading')
+const request=async(path,data)=>{
+let r=await fetch('/'+path,{method:data?'POST':'GET',headers:{'Content-Type':'application/json','X-Studio':'livora'},body:data?JSON.stringify(data):undefined})
+let x=await r.json();if(!r.ok)throw Error(x.error||'Falha ao salvar');return x}
+try{
+owner=(await request('me')).id
+if(id){
+let row=await request('projects?id='+encodeURIComponent(id))
+const v=row.content
+if(!v.d||typeof v.pic!=='string'||v.pic&&!/^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(v.pic)||!/^#[a-f0-9]{6}$/i.test(v.d.color)||!['Arial','Georgia','Verdana','Courier New'].includes(v.d.font)||!['size','space','pos','radius'].every(k=>Number.isFinite(v.d[k])))throw Error('Projeto inválido.')
+d=v.d;pic=v.pic
+}else{
+let draft=JSON.parse(sessionStorage.getItem('draft')||'{}')
+if(draft.brief){
+d.brief=draft.brief;d.brand=draft.brand||'Minha marca';local()
+if(['terra','pace','mira'].includes(draft.theme)){
+const theme=draft.theme
+d.tag=draft.tag;d.title=draft.title;d.intro=draft.brief;d.layout='poster';d.style=theme==='mira'?2:0;d.font=theme==='pace'?'Arial':'Georgia';d.color={terra:'#efe5c9',mira:'#c67e96',pace:'#d5ff34'}[theme]
+const services={terra:['Casa Pátio','Casa Horizonte','Casa Bosque'],pace:['Terça · 3 km','Quinta · 5 km','Sábado · 10 km'],mira:['Espuma suave','Sérum névoa','Creme nuvem']}[theme]
+;[d.one,d.two,d.three]=services;d.about=d.brief;d.alt=draft.tag
+let blob=await (await fetch('/'+theme+'.webp')).blob()
+pic=await new Promise((resolve,reject)=>{let r=new FileReader;r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(blob)})
+}
+}
+}
+sync();document.body.classList.remove('loading')
+previous=id?hash():''
+$('cloud').hidden=false
+$('newp').textContent='Projetos';$('newp').onclick=()=>location.href='/?painel=1'
+document.querySelector('.logo').onclick=()=>location.href='/'
+note.textContent=id?'Projeto carregado':'Novo projeto · clique em Salvar para guardar'
+$('cloud').onclick=async()=>{
+let b=$('cloud');b.disabled=true;b.textContent='Salvando…'
+try{
+if(!d.brand.trim())throw Error('Escolha um nome de marca.')
+if(pic.length>2750000)throw Error('Use uma capa de até 2 MB ou salve em JSON.')
+if((await request('me')).id!==owner)throw Error('Sessão alterada. Salve o arquivo JSON e entre novamente.')
+let state=hash(),row=await request('projects',{id,name:d.brand,content:{d,pic}})
+id=row.id;history.replaceState(null,'','/editor?id='+id);previous=state;sessionStorage.removeItem('draft');note.textContent='Salvo às '+new Date().toLocaleTimeString('pt-BR');b.textContent='Salvo ✓'
+}catch(e){alert(e.message+' Você pode baixar uma cópia em Salvar projeto.');b.textContent='Salvar'}finally{b.disabled=false;setTimeout(()=>b.textContent='Salvar',2500)}}
+window.onbeforeunload=e=>{if(previous!==hash()){e.preventDefault();e.returnValue=true}}
+window.onpageshow=e=>{if(e.persisted)location.reload()}
+}catch(e){document.body.classList.remove('loading');document.body.replaceChildren();let a=document.createElement('a');a.href='/?painel=1';a.textContent='Voltar aos projetos';document.body.append(e.message+' ',a)}}
