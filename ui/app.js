@@ -40,7 +40,7 @@ function draw(){studioCache.livora=JSON.stringify(d);let y=frame.contentWindow.s
 function sync(){
 $('brand').value=d.brand;$('brief').value=d.brief;$('stylepick').selectedIndex=d.style
 $('fields').innerHTML=''
-keys.forEach((k,i)=>{let l=document.createElement('label'),el=document.createElement('textarea');l.textContent=names[i];el.style.height='75px';el.value=d[k];el.oninput=()=>{d[k]=el.value;draw()};$('fields').append(l,el)})
+keys.forEach((k,i)=>{let l=document.createElement('label'),el=document.createElement('textarea');l.textContent=names[i];el.style.height='75px';el.value=d[k];el.oninput=()=>{d[k]=el.value;if(k==='link')$('destination').value=d.link;draw()};$('fields').append(l,el)})
 $('parts').innerHTML=''
 ;['Início','Serviços','Sobre','Processo','Dúvidas','Contato','Rodapé'].forEach((k,i)=>{let l=document.createElement('label');l.innerHTML='<input style="width:auto" type=checkbox '+(d.on[i]?'checked ':'')+([0,5].includes(i)?'disabled':'')+'> '+k;l.firstChild.onchange=e=>{d.on[i]=e.target.checked;draw()};$('parts').append(l)})
 document.querySelectorAll('#dots button').forEach(b=>b.classList.toggle('active',b.title===d.color));controls();draw()}
@@ -54,10 +54,10 @@ $('expand').onclick=()=>document.querySelector('#expand span').textContent=docum
 $('upload').onchange=e=>{let f=e.target.files[0];if(!f)return;let reader=new FileReader;reader.onload=()=>{pic=reader.result;draw();msg('Imagem temporária. Exporte antes de sair.')};reader.readAsDataURL(f)}
 $('clearpic').onclick=()=>{pic='';$('upload').value='';draw()}
 $('newp').onclick=()=>{if(confirm('Substituir o projeto atual? Exporte antes de continuar.')){delete studioCache.livora;location.reload()}}
-$('save').onclick=()=>{if(!/^(https:\/\/|mailto:).+/i.test(d.link)){tab(1);$("edit").open=true;let el=$('fields').querySelectorAll('textarea')[7];el.focus();el.placeholder='https://wa.me/55...';msg('Adicione o link de contato antes de exportar.');return}let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([page()],{type:'text/html;charset=utf-8'}));a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+$('save').onclick=exportSite
 $('generate').onclick=async()=>{
 if(!d.brand.trim()||!d.brief.trim())return msg('Preencha a marca e o projeto.')
-local();sync();$('generate').disabled=true;let session
+d.lab=detectLab(d.brief)||d.lab;local();sync();$('generate').disabled=true;let session
 try{
 let opt={expectedOutputs:[{type:'text',languages:['pt']}]}
 let state=window.LanguageModel?await LanguageModel.availability(opt):'unavailable';if(state==='unavailable'||(state==='downloadable'&&!confirm('Baixar o modelo de IA do navegador? O download pode consumir vários GB.')))throw Error()

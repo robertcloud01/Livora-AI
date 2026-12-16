@@ -4,7 +4,7 @@ tabs.forEach((b,i)=>b.onclick=()=>tab(i))
 const defaults={layout:'split',font:'Arial',size:9,space:5,radius:40,pos:50,alt:'',refs:'',niche:'',promptbox:''}
 for(let [k,v] of Object.entries(defaults))d[k]??=v
 d.order??=[1,2,3,4];d.labels??=['Início','Serviços','Sobre','Processo','Dúvidas','Contato','Rodapé']
-function page(editable=false){
+function page(editable=false,test=false){
 let doc=new DOMParser().parseFromString(basePage(),'text/html'),find=s=>doc.querySelector(s)
 let style=doc.createElement('style')
 style.textContent=`body{font-family:${d.font},sans-serif;overflow-wrap:anywhere}h1,h2{font-family:${d.style===2&&d.font==='Arial'?'Georgia':d.font},serif}h1{font-size:${d.size}vw}section{padding-block:${d.space}%}.btn{border-radius:${d.radius}px}img{object-position:${d.pos}% center}nav{flex-wrap:wrap}strong{max-width:55%}article p{white-space:pre-line}header{gap:10px}h3{letter-spacing:-.02em}
@@ -21,17 +21,17 @@ doc.querySelectorAll('.btn').forEach(x=>mark(x,'cta'))
 doc.querySelectorAll('h3').forEach((x,i)=>mark(x,keys[3+i]))
 for(let i of d.order){let el=find('#s'+(i+1));if(el){let h=el.querySelector('h2');h.textContent=d.labels[i];mark(h,'l'+i);find('#s6').before(el)}}
 doc.querySelectorAll('nav a').forEach(a=>a.textContent=d.labels[Number(a.getAttribute('href').slice(2))-1])
-return '<!doctype html>'+doc.documentElement.outerHTML}
+finishPage(doc,editable,test);return '<!doctype html>'+doc.documentElement.outerHTML}
 function field(k){tab(k==='brand'?0:1);let el=$(k==='brand'?'brand':'edit')
 if(k!=='brand'){$('edit').open=true;el=k.startsWith('l')&&k!=='link'?$(k):$('fields').querySelectorAll('textarea')[keys.indexOf(k)]}
 el.focus();el.select();el.scrollIntoView({block:'center'})}
 function wire(){
 let doc=frame.contentDocument
-doc.onclick=e=>{let item=e.target.closest('[data-key]'),a=e.target.closest('a');if(a)e.preventDefault()
+doc.onclick=e=>{if(e.target.closest('#experiencia')){toggleTest(true);return}let item=e.target.closest('[data-key]'),a=e.target.closest('a');if(a)e.preventDefault()
 if(item){e.preventDefault();document.body.classList.remove('hide');document.querySelector('#expand span').textContent='Expandir';field(item.dataset.key)}
 else if(a)doc.getElementById(a.getAttribute('href').slice(1))?.scrollIntoView()}}
 $('editnow').onclick=()=>field('title');$('contact').onclick=()=>field('link')
-function controls(){
+function controls(){updateStudio();
 for(let k in defaults)$(k).value=d[k]
 $('parts').replaceChildren()
 if(d.module){let label=document.createElement('label');label.innerHTML='<input type=checkbox style="width:auto"> Seletor interativo do modelo';label.firstChild.checked=d.showModule!==false;label.firstChild.onchange=e=>{d.showModule=e.target.checked;draw()};$('parts').append(label)
@@ -97,19 +97,26 @@ if(studioCache.livoraJob)$('make').textContent='Consultar imagem'
 $('backup').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({d,pic})],{type:'application/json'}));a.download='livora-projeto.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 $('restore').onchange=async e=>{try{let f=e.target.files[0];if(!f||f.size>22000000)throw Error()
 let {d:x,pic:p}=JSON.parse(await f.text())
-if(![...keys,'brief','brand',...Object.keys(defaults)].every(k=>typeof x[k]===typeof d[k])||!/^#[a-f0-9]{6}$/i.test(x.color)||![0,1,2].includes(x.style)||!['Arial','Georgia','Verdana','Courier New'].includes(x.font)||!Array.isArray(x.order)||[...x.order].sort().join()!=='1,2,3,4'||!x.order.every(Number.isInteger)||!Array.isArray(x.labels)||x.labels.length!==7||!x.labels.every(s=>typeof s==='string')||!Array.isArray(x.on)||!x.on[5]||p!==''&&!/^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(p))throw Error()
+if(![...keys,'brief','brand',...Object.keys(defaults)].every(k=>typeof x[k]===typeof d[k])||!/^#[a-f0-9]{6}$/i.test(x.color)||![0,1,2].includes(x.style)||!validFont(x.font)||!Array.isArray(x.order)||[...x.order].sort().join()!=='1,2,3,4'||!x.order.every(Number.isInteger)||!Array.isArray(x.labels)||x.labels.length!==7||!x.labels.every(s=>typeof s==='string')||!Array.isArray(x.on)||!x.on[5]||x.fontData&&!validFile(x.fontData)||p!==''&&!/^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(p))throw Error()
 if(confirm('Substituir o projeto atual pelo arquivo selecionado?')){studioCache.livora=JSON.stringify(x);d=x;pic=p;sync()}}catch{alert('Arquivo inválido ou grande demais.')}e.target.value=''}
 $('audit').onclick=async()=>{
 let report=[],markup=page()
 $('audit').disabled=true
 try{for(let width of [360,390,768,1440]){
-let el=document.createElement('iframe');el.style.cssText='position:fixed;left:-5000px;top:0;visibility:hidden;height:800px;width:'+width+'px';let loaded=new Promise(r=>el.onload=r);el.srcdoc=markup;document.body.append(el);await loaded
+let el=document.createElement('iframe');el.style.cssText='position:fixed;left:-5000px;top:0;visibility:hidden;height:800px;width:'+width+'px';let loaded=new Promise(r=>el.onload=r);el.setAttribute('sandbox','allow-same-origin');el.srcdoc=markup;document.body.append(el);await loaded
 let doc=el.contentDocument,overflow=doc.documentElement.scrollWidth>width||[...doc.querySelectorAll('h1,h2,h3,p,strong,nav')].some(x=>x.getBoundingClientRect().right>width+1)
 report.push((overflow?'⚠ Excesso de largura em ':'✓ Largura de ')+width+' px');el.remove()}
 report.push(/^https:\/\/[^\s/]+|^mailto:[^@]+@/.test(d.link)?'✓ Contato preenchido':'⚠ Revise o link de contato',d.title.trim()&&d.brand.trim()&&d.cta.trim()?'✓ Marca, título e botão preenchidos':'⚠ Há conteúdo obrigatório vazio')
+let inspect=new DOMParser().parseFromString(markup,'text/html')
+let internal=[...inspect.querySelectorAll('a[href^="#"]')]
+let okLinks=internal.filter(a=>inspect.getElementById(a.getAttribute('href').slice(1)))
+report.push(okLinks.length+' de '+internal.length+' links internos com destino.')
+report.push(inspect.querySelector('form#inquiry button[type="submit"]')?'✓ Formulário presente':'⚠ Formulário ausente')
+for(let a of inspect.querySelectorAll('a[href]')){let h=a.getAttribute('href');if(h.startsWith('#')&&!inspect.getElementById(h.slice(1)))report.push('⚠ Link sem seção '+h)}
+report.push(...checkPage().map(x=>'⚠ '+x),'Links externos precisam de conferência manual. Use Testar para experimentar o formulário.')
 if(pic&&!d.alt.trim())report.push('⚠ Descreva a imagem de capa')
 $('checklist').textContent=report.join('\n')}finally{$('audit').disabled=false}}
-startStudio()
+setupStudio();startStudio()
 async function startStudio(){
 const admin=location.pathname==='/admin'
 let id=new URLSearchParams(location.search).get('id'),owner,previous
@@ -125,12 +132,15 @@ owner=(await request('me')).id
 if(id){
 let row=await request('projects?id='+encodeURIComponent(id))
 const v=row.content
-if(!v.d||typeof v.pic!=='string'||v.pic&&!/^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(v.pic)||!/^#[a-f0-9]{6}$/i.test(v.d.color)||!['Arial','Georgia','Verdana','Courier New'].includes(v.d.font)||!['size','space','pos','radius'].every(k=>Number.isFinite(v.d[k])))throw Error('Projeto inválido.')
+if(!v.d||v.d.fontData&&!validFile(v.d.fontData)||typeof v.pic!=='string'||v.pic&&!/^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(v.pic)||!/^#[a-f0-9]{6}$/i.test(v.d.color)||!validFont(v.d.font)||!['size','space','pos','radius'].every(k=>Number.isFinite(v.d[k])))throw Error('Projeto inválido.')
 d=v.d;pic=v.pic
 }else{
 let draft=JSON.parse(sessionStorage.getItem('draft')||'{}')
 if(draft.brief){
-d.brief=draft.brief;d.brand=draft.brand||'Minha marca';local()
+d.lab=Object.hasOwn(labs,draft.theme)?draft.theme:detectLab(draft.brief);d.effect='rise';d.brief=draft.brief;d.brand=draft.brand||'Minha marca';local()
+if(d.lab){
+let [brand,tag,title,desc,color,font]=labs[d.lab]
+Object.assign(d,{brand,tag,title,intro:desc,color,font,about:desc,one:tag,two:'Personalização',three:'Atendimento',cta:'Fale com a equipe',how:'Escolha as opções acima e prepare sua mensagem para nossa equipe.'})}
 if(['terra','pace','mira'].includes(draft.theme)){
 const theme=d.module=draft.theme
 d.tag=draft.tag;d.title=draft.title;d.intro=draft.brief;d.layout='poster';d.style=theme==='mira'?2:0;d.font=theme==='pace'?'Arial':'Georgia';d.color={terra:'#efe5c9',mira:'#c67e96',pace:'#d5ff34'}[theme]
@@ -151,7 +161,7 @@ $('cloud').onclick=async()=>{
 let b=$('cloud');b.disabled=true;b.textContent='Salvando…'
 try{
 if(!d.brand.trim())throw Error('Escolha um nome de marca.')
-if(pic.length>2750000)throw Error('Use uma capa de até 2 MB ou salve em JSON.')
+if(pic.length+(d.fontData?.length||0)>2750000)throw Error('Use uma capa de até 2 MB ou salve em JSON.')
 if((await request('me')).id!==owner)throw Error('Sessão alterada. Salve o arquivo JSON e entre novamente.')
 let state=hash(),row=await request('projects',{id,name:d.brand,content:{d,pic}})
 id=row.id;history.replaceState(null,'','/editor?id='+id);previous=state;sessionStorage.removeItem('draft');note.textContent='Salvo às '+new Date().toLocaleTimeString('pt-BR');b.textContent='Salvo ✓'

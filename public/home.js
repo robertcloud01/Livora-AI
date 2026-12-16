@@ -1,24 +1,5 @@
 const $=id=>document.getElementById(id),all=q=>[...document.querySelectorAll(q)]
-function sky(){
-let c=$('sky'),w=c.clientWidth,h=c.clientHeight;if(!w)return
-let ratio=Math.min(devicePixelRatio,2);c.width=w*ratio;c.height=h*ratio
-let g=c.getContext('2d');g.scale(ratio,ratio)
-function glow(x,y,r,col){let l=g.createRadialGradient(x,y,0,x,y,r);l.addColorStop(0,col);l.addColorStop(1,'transparent');g.fillStyle=l;g.fillRect(0,0,w,h)}
-glow(w*.5,h*.53,w*.47,'#42265e88')
-for(let side of [0,1]){
-g.save()
-if(side){g.translate(w,0);g.scale(-1,1)}
-glow(0,h*.63,h*.45,side?'#6230c797':'#4330b795')
-for(let i=0;i<118;i++){
-let f=i/118;g.beginPath()
-g.moveTo(-10,h*(.36+.42*f+side*.07))
-g.bezierCurveTo(w*.12,h*(.61+.18*Math.sin(f*4+side)),w*.16,h*(.83-.48*f),w*.48,h*.72)
-g.strokeStyle='rgba('+(side?'197,118,255':'137,126,255')+','+(.045+.23*Math.sin(f*Math.PI)**3)+')';g.lineWidth=.85;g.stroke()}
-g.restore()}
-for(let i=0;i<190;i++){g.fillStyle='rgba(229,216,255,'+(i%7/14)+')';g.fillRect((i*77.337%101)/101*w,(i*i*1.33%103)/103*h,1.25,1.25)}
-let fade=g.createLinearGradient(0,0,0,h);fade.addColorStop(0,'#09090e');fade.addColorStop(.28,'transparent');fade.addColorStop(.67,'transparent');fade.addColorStop(1,'#09090e');g.fillStyle=fade;g.fillRect(0,0,w,h)}
-sky();window.addEventListener('resize',sky)
-const examples=[
+const examples=[...Object.entries(labs).map(([id,v])=>[id,...v.slice(0,4)]),
 ['terra','Terra®','Arquitetura','Espaços que<br>respiram.','Arquitetura residencial integrada à natureza. Projetos de casas com concreto, luz natural e grandes vãos.'],
 ['mira','mira','Beleza','Pele leve,<br>ritual simples.','Uma linha de cosméticos minimalista para quem procura uma rotina simples de cuidados com a pele.'],
 ['pace','PACE / 01','Esporte','CORRA NO<br>SEU RITMO.','Clube de corrida urbana com treinos em grupo e percursos de 3 a 10 quilômetros.']]
@@ -41,15 +22,19 @@ $('privacy').onclick=()=>$('policy').showModal()
 $('logout').onclick=async()=>{await api('logout',{});sessionStorage.clear();location.replace('/')}
 $('briefing').onsubmit=e=>{e.preventDefault();if($('idea').value.trim())launch({brief:$('idea').value.trim()})}
 $('free').onclick=()=>session?location.assign('/?painel=1'):auth('signup')
-let ideas=['Portfólio de arquitetura sustentável em Manaus com projetos residenciais, fotos amplas e botão de orçamento.','Landing page para um aplicativo de gestão agrícola com monitoramento de safra e pedido de demonstração.','Site pessoal para uma treinadora de corrida com agenda, treinos e contato pelo WhatsApp.','Estúdio de nail art em Boa Vista com serviços, fotos e agendamento.'],idx=0
+let ideas=['Uma luminária 3D com troca de cor, controle de iluminação e rotação.','Um sequenciador de música com 16 passos e exportação MIDI.','Um simulador de safra com custos, receita e exportação CSV.','Portfólio de arquitetura sustentável em Manaus com projetos residenciais, fotos amplas e botão de orçamento.'],idx=0
 function inspire(i){$('idea').value=ideas[i];$('idea').focus()}
 $('inspire').onclick=()=>inspire(idx++%4);all('.chips button').forEach((b,i)=>b.onclick=()=>inspire(i))
 function render(filter=0){$('cards').replaceChildren()
-examples.forEach(([id,name,cat,title],i)=>{if(filter&&filter!==i+1)return
+examples.forEach(([id,name,cat,title],i)=>{if(filter===1&&i>2||filter>1&&i!==filter+1)return
 let card=document.createElement('button');card.className='card'
 card.innerHTML='<span class="cover '+id+'"><img src="/'+id+'.webp" alt=""><strong>'+name+'</strong><small>Projetos　　 Sobre　　 ↗</small><i>'+title+'</i></span><span class="line">'+name+'<span>'+cat+'　↗</span></span>'
-card.onclick=()=>{example=i;$('demo').querySelector('iframe').src='/exemplo.html?tema='+id;$('demo').showModal()}
+if(labs[id]){
+card.innerHTML='<span class="cover labcover '+id+'"><iframe title="'+name+'" loading="lazy" tabindex="-1" inert sandbox="allow-scripts" data-lab="'+id+'"></iframe><span class="see">Testar projeto →</span></span><span class="line">'+name+'<span>'+cat+'　→</span></span>'
+}
+card.onclick=()=>{example=i;let f=$('demo').querySelector('iframe');$('demo').showModal();if(labs[id])showLab(f,id,false);else {f.removeAttribute('srcdoc');f.src='/exemplo.html?tema='+id}}
 $('cards').append(card)})}
+$('demo').onclose=()=>{let f=$('demo').querySelector('iframe');f.dataset.pending='';f.removeAttribute('srcdoc');f.src='about:blank'}
 render()
 all('.filters button').forEach((b,i)=>b.onclick=()=>{all('.filters button').forEach(x=>x.classList.remove('on'));b.classList.add('on');render(i)})
 $('choose').onclick=()=>{let [theme,brand,tag,title,brief]=examples[example];$('demo').close();launch({theme,brand,tag,title:title.replace('<br>','|'),brief})}
@@ -60,3 +45,19 @@ $('welcome').textContent='Olá, '+session.user+'. '+(rows.length?'Abra um projet
 for(let row of rows){let el=document.createElement('article');el.innerHTML='<b></b><h3></h3><div class=line><a class=primary>Abrir ↗</a><button>Excluir</button></div>';el.querySelector('b').textContent=new Date(row.updated_at).toLocaleString('pt-BR');el.querySelector('h3').textContent=row.name;el.querySelector('a').href='/editor?id='+row.id;el.querySelector('button').onclick=async()=>{if(confirm('Excluir definitivamente “'+row.name+'”?')){try{await api('projects',{id:row.id,remove:true});await list()}catch(e){alert(e.message)}}};$('projects').append(el)}}
 api('me').then(async user=>{session=user;$('member').hidden=false;$('guest').hidden=true;if(params.has('painel'))await list()}).catch(e=>{if(session)$('welcome').textContent=e.message;else if(params.has('painel')||params.has('entrar'))auth('login')})
 window.onpageshow=e=>{if(e.persisted)location.reload()}
+const coverResize=new ResizeObserver(entries=>{for(let {target,contentRect} of entries)target.style.setProperty('--scale',contentRect.width/1080)})
+let cachedLamp
+async function showLab(f,id,mini){
+f.dataset.pending=id
+let asset=''
+if(id==='lum'){
+try{cachedLamp??=fetch('/assets/lamp.js').then(r=>{if(!r.ok)throw Error();return r.text()});asset=await cachedLamp}
+catch{cachedLamp=null;asset="document.querySelector('.hint').textContent='Falha ao carregar 3D. Reabra a prévia.';document.querySelectorAll('button').forEach(b=>b.disabled=true)"}
+}
+if(!f.isConnected||f.dataset.pending!==id)return
+let base='<meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><style>body{margin:0;background:#161719}.lab{min-height:100vh!important;display:flex;flex-direction:column;justify-content:center}'+(mini?'body{overflow:hidden}.lab{width:100%;height:100vh;padding:5%;justify-content:flex-start}.lab .top{margin-bottom:2%}.lab .big{font-size:6vw}.lab .matrix{padding:1vw 0}.lab .model{height:48vw}.lab .hint,.lab .tools:last-child{display:none}.stats,.calc{margin:12px 0}.track{margin:.8vw 0}.lum .big{font-size:10vw}':'')+'</style>'
+f.srcdoc='<!doctype html>'+base+'<body data-bridge>'+labMarkup(id,labs[id][2],labs[id][0],asset)
+}
+window.addEventListener('message',e=>receiveFile(e,$('demo').querySelector('iframe')))
+function observeCards(){coverResize.disconnect();all('.labcover').forEach(x=>{coverResize.observe(x);let f=x.querySelector('iframe');showLab(f,f.dataset.lab,true)})}
+new MutationObserver(observeCards).observe($('cards'),{childList:true});observeCards()

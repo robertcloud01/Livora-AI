@@ -6,6 +6,12 @@
     "build": "bash scripts/build.sh",
     "validate": "node scripts/validate-artifact.mjs",
     "dev": "node scripts/dev.mjs",
-    "test": "node scripts/validate-artifact.mjs && node scripts/test.mjs && node scripts/vercel-test.mjs"
+    "test": "node scripts/validate-artifact.mjs && node scripts/test.mjs && node scripts/vercel-test.mjs && node scripts/interaction-test.mjs"
+  },
+  "dependencies": {
+    "esbuild": "^0.25.12",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.180.0"
   }
 }

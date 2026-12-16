@@ -1,0 +1,6 @@
+<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Livora • Laboratório</title><style>*{box-sizing:border-box}body{margin:0;background:#161719}.lab{min-height:100dvh!important;display:flex;flex-direction:column;justify-content:center}.mini{overflow:hidden}.mini .lab{width:100%;height:100vh;padding:5%}.mini .lab .top{margin-bottom:2%}.mini .lab .big{font-size:6vw}.mini .lab .matrix{padding:1vw 0}.mini .lab .model{height:48vw}.mini .lab .hint,.mini .lab .tools:last-child{display:none}.mini .stats,.mini .calc{margin:12px 0}.mini .track{margin:.8vw 0}.mini .lum .big{font-size:10vw}.mini .lab{justify-content:flex-start}</style>
+<script src="/labs.js"></script><body><script>
+const params=new URLSearchParams(location.search),id=params.get('tema'),v=labs[id]
+if(params.has('mini'))document.body.className='mini'
+if(Object.hasOwn(labs,id)){document.title=v[0]+' · Livora';let t=document.createElement('template');t.innerHTML=labMarkup(id,v[2],v[0]);document.body.append(t.content.querySelector('.lab'));if(id==='lum'){let s=document.createElement('script');s.src='/assets/lamp.js';document.body.append(s)}else labRuntime(id)}else location.replace('/')
+</script></body></html>
