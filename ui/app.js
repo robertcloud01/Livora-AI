@@ -57,14 +57,14 @@ $('newp').onclick=()=>{if(confirm('Substituir o projeto atual? Exporte antes de 
 $('save').onclick=exportSite
 $('generate').onclick=async()=>{
 if(!d.brand.trim()||!d.brief.trim())return msg('Preencha a marca e o projeto.')
-d.lab=detectLab(d.brief)||d.lab;local();sync();$('generate').disabled=true;let session
+d.lab=detectLab(d.brief)||d.lab;local();if(!d.lab)applyBrief();sync();$('generate').disabled=true;let session
 try{
 let opt={expectedOutputs:[{type:'text',languages:['pt']}]}
 let state=window.LanguageModel?await LanguageModel.availability(opt):'unavailable';if(state==='unavailable'||(state==='downloadable'&&!confirm('Baixar o modelo de IA do navegador? O download pode consumir vários GB.')))throw Error()
 msg('Escrevendo com a IA local…');session=await LanguageModel.create(opt)
 let ret=await session.prompt('Crie textos para uma landing page em português sem inventar fatos. Responda apenas JSON com estas chaves e funções: '+JSON.stringify(Object.fromEntries(keys.map((k,i)=>[k,names[i]])))+'. Título de até 5 palavras. Marca: '+d.brand+'. Briefing: '+d.brief)
 let obj=JSON.parse(ret.slice(ret.indexOf('{'),ret.lastIndexOf('}')+1));if(!obj.title)throw Error()
-for(let k of keys)if(k!=='link'&&typeof obj[k]==='string'&&obj[k])d[k]=obj[k]
+for(let k of keys)if(k!=='link'&&!(d.business&&['one','two','three','cta','how','faq','answer'].includes(k))&&typeof obj[k]==='string'&&obj[k])d[k]=obj[k]
 sync();msg('Textos criados com IA local.')
 }catch{msg('Modelo local aplicado. IA do navegador indisponível.')}finally{session?.destroy();$('generate').disabled=false;document.querySelector('section').scrollIntoView()}}
 msg(window.LanguageModel?'IA local sujeita à disponibilidade':'Modo modelos • IA do navegador indisponível')

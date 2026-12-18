@@ -31,7 +31,7 @@ doc.onclick=e=>{if(e.target.closest('#experiencia')){toggleTest(true);return}let
 if(item){e.preventDefault();document.body.classList.remove('hide');document.querySelector('#expand span').textContent='Expandir';field(item.dataset.key)}
 else if(a)doc.getElementById(a.getAttribute('href').slice(1))?.scrollIntoView()}}
 $('editnow').onclick=()=>field('title');$('contact').onclick=()=>field('link')
-function controls(){updateStudio();
+function controls(){updateStudio();displayBusiness();
 for(let k in defaults)$(k).value=d[k]
 $('parts').replaceChildren()
 if(d.module){let label=document.createElement('label');label.innerHTML='<input type=checkbox style="width:auto"> Seletor interativo do modelo';label.firstChild.checked=d.showModule!==false;label.firstChild.onchange=e=>{d.showModule=e.target.checked;draw()};$('parts').append(label)
@@ -116,7 +116,7 @@ for(let a of inspect.querySelectorAll('a[href]')){let h=a.getAttribute('href');i
 report.push(...checkPage().map(x=>'⚠ '+x),'Links externos precisam de conferência manual. Use Testar para experimentar o formulário.')
 if(pic&&!d.alt.trim())report.push('⚠ Descreva a imagem de capa')
 $('checklist').textContent=report.join('\n')}finally{$('audit').disabled=false}}
-setupStudio();startStudio()
+initBusiness();setupStudio();startStudio()
 async function startStudio(){
 const admin=location.pathname==='/admin'
 let id=new URLSearchParams(location.search).get('id'),owner,previous
@@ -138,6 +138,7 @@ d=v.d;pic=v.pic
 let draft=JSON.parse(sessionStorage.getItem('draft')||'{}')
 if(draft.brief){
 d.lab=Object.hasOwn(labs,draft.theme)?draft.theme:detectLab(draft.brief);d.effect='rise';d.brief=draft.brief;d.brand=draft.brand||'Minha marca';local()
+if(!d.lab&&!draft.theme)applyBrief()
 if(d.lab){
 let [brand,tag,title,desc,color,font]=labs[d.lab]
 Object.assign(d,{brand,tag,title,intro:desc,color,font,about:desc,one:tag,two:'Personalização',three:'Atendimento',cta:'Fale com a equipe',how:'Escolha as opções acima e prepare sua mensagem para nossa equipe.'})}

@@ -22,9 +22,9 @@ $('privacy').onclick=()=>$('policy').showModal()
 $('logout').onclick=async()=>{await api('logout',{});sessionStorage.clear();location.replace('/')}
 $('briefing').onsubmit=e=>{e.preventDefault();if($('idea').value.trim())launch({brief:$('idea').value.trim()})}
 $('free').onclick=()=>session?location.assign('/?painel=1'):auth('signup')
-let ideas=['Uma luminária 3D com troca de cor, controle de iluminação e rotação.','Um sequenciador de música com 16 passos e exportação MIDI.','Um simulador de safra com custos, receita e exportação CSV.','Portfólio de arquitetura sustentável em Manaus com projetos residenciais, fotos amplas e botão de orçamento.'],idx=0
+let ideas=['Salão chamado Aurora. Boa Vista, das 9h às 18h. Profissionais: Ana e Bia. Serviços: Manicure R$ 45, Pedicure R$ 55, Alongamento R$ 120.','Uma luminária 3D com troca de cor, controle de iluminação e rotação.','Um sequenciador de música com 16 passos e exportação MIDI.','Um simulador de safra com custos, receita e exportação CSV.','Portfólio de arquitetura sustentável em Manaus com projetos residenciais, fotos amplas e botão de orçamento.'],idx=0
 function inspire(i){$('idea').value=ideas[i];$('idea').focus()}
-$('inspire').onclick=()=>inspire(idx++%4);all('.chips button').forEach((b,i)=>b.onclick=()=>inspire(i))
+$('inspire').onclick=()=>inspire(idx++%ideas.length);all('.chips button').forEach((b,i)=>b.onclick=()=>inspire(i))
 function render(filter=0){$('cards').replaceChildren()
 examples.forEach(([id,name,cat,title],i)=>{if(filter===1&&i>2||filter>1&&i!==filter+1)return
 let card=document.createElement('button');card.className='card'

@@ -12,3 +12,11 @@ O cadastro por usuário e senha cria um identificador técnico em users.livora.i
 
 ## Variáveis
 STUDIO_PASSWORD protege /admin. REGISTRATION_KEY habilita cadastro. OPENAI_API_KEY e HF_API_KEY são opcionais e ficam no servidor. A pesquisa envia briefing e anotações para a OpenAI. A capa envia o prompt ao Higgsfield. Essas operações podem cobrar. Faça outro deploy ao trocar os valores.
+
+## Aplicativos independentes
+
+Em Projeto, use Configurar aplicativo para escolher agenda, loja de um produto por pedido ou solicitações de orçamento. O briefing sugere serviços, equipe e preços. Interpretar regras usa o modelo do navegador quando disponível. Revise os campos e use Verificar e corrigir para normalizar horários, quantidades e equipe. O verificador não detecta todos os erros de negócio.
+
+Testar aplicativo abre uma sessão descartável com perfis simulados de cliente e gestão. O botão Baixar aplicativo .zip entrega um servidor Node 24 com SQLite e um site isolado. Siga o README do ZIP para publicar e configurar pagamentos opcionais. A exportação HTML é apenas a página. O backend é um modelo configurável, com autenticação própria, sem acesso ao banco da Livora. A Vercel hospeda o editor. O aplicativo precisa de armazenamento persistente separado.
+
+Execute npm ci, npm run build e npm test em Node 24. Os testes cobrem a interface via jsdom, o conteúdo do ZIP e o servidor com banco temporário e eventos Stripe assinados de teste.

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 node scripts/build-front.mjs
+node scripts/kit-build.mjs
 mkdir -p worker
 node scripts/embed.mjs
 
