@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id),all=q=>[...document.querySelectorAll(q)]
-const examples=[...Object.entries(labs).map(([id,v])=>[id,...v.slice(0,4)]),
+const examples=[...collections.map(([brand,tag,title,brief],i)=>["look"+i,brand,tag,title,brief]),...Object.entries(labs).map(([id,v])=>[id,...v.slice(0,4)]),
 ['terra','Terra®','Arquitetura','Espaços que<br>respiram.','Arquitetura residencial integrada à natureza. Projetos de casas com concreto, luz natural e grandes vãos.'],
 ['mira','mira','Beleza','Pele leve,<br>ritual simples.','Uma linha de cosméticos minimalista para quem procura uma rotina simples de cuidados com a pele.'],
 ['pace','PACE / 01','Esporte','CORRA NO<br>SEU RITMO.','Clube de corrida urbana com treinos em grupo e percursos de 3 a 10 quilômetros.']]
@@ -26,13 +26,17 @@ let ideas=['Salão chamado Aurora. Boa Vista, das 9h às 18h. Profissionais: Ana
 function inspire(i){$('idea').value=ideas[i];$('idea').focus()}
 $('inspire').onclick=()=>inspire(idx++%ideas.length);all('.chips button').forEach((b,i)=>b.onclick=()=>inspire(i))
 function render(filter=0){$('cards').replaceChildren()
-examples.forEach(([id,name,cat,title],i)=>{if(filter===1&&i>2||filter>1&&i!==filter+1)return
+examples.forEach(([id,name,cat,title],i)=>{const category=[2,4,2,5,5,3,2,1,4,5,1,3,1,1,1,3,4,4][i]
+if(filter&&category!==filter)return
 let card=document.createElement('button');card.className='card'
 card.innerHTML='<span class="cover '+id+'"><img src="/'+id+'.webp" alt=""><strong>'+name+'</strong><small>Projetos　　 Sobre　　 ↗</small><i>'+title+'</i></span><span class="line">'+name+'<span>'+cat+'　↗</span></span>'
-if(labs[id]){
+if(i<12){
+card.classList.add('folio')
+card.innerHTML='<span class="artboard art'+i+'"><img loading="lazy" alt="" src="/look'+i+'.webp"><b>'+name+'</b><span>0'+(i+1)+' / '+cat+'</span></span><span class="line">'+collections[i][8]+'<span>Abrir ↗</span></span>'
+}else if(labs[id]){
 card.innerHTML='<span class="cover labcover '+id+'"><iframe title="'+name+'" loading="lazy" tabindex="-1" inert sandbox="allow-scripts" data-lab="'+id+'"></iframe><span class="see">Testar projeto →</span></span><span class="line">'+name+'<span>'+cat+'　→</span></span>'
 }
-card.onclick=()=>{example=i;let f=$('demo').querySelector('iframe');$('demo').showModal();if(labs[id])showLab(f,id,false);else {f.removeAttribute('srcdoc');f.src='/exemplo.html?tema='+id}}
+card.onclick=()=>{example=i;let f=$('demo').querySelector('iframe');$('demo').showModal();if(labs[id])showLab(f,id,false);else {f.removeAttribute('srcdoc');f.src=i<12?'/assets/'+id+'.html':'/exemplo.html?tema='+id}}
 $('cards').append(card)})}
 $('demo').onclose=()=>{let f=$('demo').querySelector('iframe');f.dataset.pending='';f.removeAttribute('srcdoc');f.src='about:blank'}
 render()

@@ -3,6 +3,7 @@ const items={
 terra:['Qual espaço você imagina?','Escolha uma escala para ver um programa de ambientes ilustrativo.',['Compacto','Até 90 m²','Dois dormitórios, sala integrada à cozinha e um pátio de luz.'],['Familiar','90 a 180 m²','Três dormitórios, escritório e varanda conectada ao jardim.'],['Amplo','Acima de 180 m²','Suítes independentes, ateliê e área de convivência externa.']],
 mira:['Monte seu ritual','Escolha uma textura e descubra uma opção da coleção.',['Espuma','01　Espuma suave','Um toque aerado para o início do ritual.'],['Fluida','02　Sérum névoa','Textura leve e acabamento luminoso em uma embalagem de vidro fosco.'],['Cremosa','03　Creme nuvem','O último gesto da rotina em uma textura mais encorpada.']],
 pace:['Encontre seu treino','Escolha a distância para conferir o ponto de encontro.',['3 km','Terça, 18h30','Praça central · Caminhada e corrida leve no parque.'],['5 km','Quinta, 19h','Praça central · Percurso contínuo pela orla.'],['10 km','Sábado, 6h','Praça central · Percurso longo com pausa na metade do trajeto.']]}
+if(/^look[0-9]+$/.test(theme)&&typeof collections!=='undefined'){let row=collections[+theme.slice(4)];if(row)items[theme]=[row[8],'Escolha uma opção.',...row.slice(9).map(x=>x.split(' / '))]}
 if(!Object.hasOwn(items,theme))return ''
 const values=items[theme].flat().map((v,i)=>typeof custom?.[i]==='string'?custom[i]:v)
 if(raw)return values

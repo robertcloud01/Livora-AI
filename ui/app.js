@@ -57,14 +57,20 @@ $('newp').onclick=()=>{if(confirm('Substituir o projeto atual? Exporte antes de 
 $('save').onclick=exportSite
 $('generate').onclick=async()=>{
 if(!d.brand.trim()||!d.brief.trim())return msg('Preencha a marca e o projeto.')
-d.lab=detectLab(d.brief)||d.lab;local();if(!d.lab)applyBrief();sync();$('generate').disabled=true;let session
+const newBrief=d.artBrief!==d.brief;d.lab=detectLab(d.brief);local();if(d.lab){delete d.look;delete d.module;delete d.composition}if(!d.lab){applyBrief();if(d.artBrief!==d.brief)direct(pickCollection(d.brief));d.artBrief=d.brief}sync();$('generate').disabled=true;let session
 try{
 let opt={expectedOutputs:[{type:'text',languages:['pt']}]}
 let state=window.LanguageModel?await LanguageModel.availability(opt):'unavailable';if(state==='unavailable'||(state==='downloadable'&&!confirm('Baixar o modelo de IA do navegador? O download pode consumir vários GB.')))throw Error()
 msg('Escrevendo com a IA local…');session=await LanguageModel.create(opt)
-let ret=await session.prompt('Crie textos para uma landing page em português sem inventar fatos. Responda apenas JSON com estas chaves e funções: '+JSON.stringify(Object.fromEntries(keys.map((k,i)=>[k,names[i]])))+'. Título de até 5 palavras. Marca: '+d.brand+'. Briefing: '+d.brief)
+const original=d,brief=d.brief,brand=d.brand,layout=d.composition
+let ret=await session.prompt('Considere o público, a ação comercial, a leitura mobile e o enquadramento da imagem. Escolha composition como índice numérico de 0 a 4 em '+JSON.stringify(compositions)+'. Escolha effect entre mask, rise, zoom ou scroll. Inclua composition, effect e rationale (uma frase sobre a decisão visual) no JSON. '+'Atue como diretor de arte e redator. Avalie cinco conceitos distintos e escolha o mais específico para a marca. Escreva em português, com detalhes concretos do briefing. Evite slogans genéricos, clichês e promessas sem prova. Respeite a direção '+compositions[d.composition]+' e a linguagem editorial '+(collections[d.look]?.[2]||d.tag)+'. Não invente fatos. Responda apenas JSON com estas chaves e funções: '+JSON.stringify(Object.fromEntries(keys.map((k,i)=>[k,names[i]])))+'. Título de até 5 palavras. Marca: '+d.brand+'. Briefing: '+d.brief)
 let obj=JSON.parse(ret.slice(ret.indexOf('{'),ret.lastIndexOf('}')+1));if(!obj.title)throw Error()
+if(d!==original||brief!==d.brief||brand!==d.brand)return
+if(newBrief&&!d.lab&&layout===d.composition&&Number.isInteger(obj.composition)&&compositions[obj.composition]){
+d.composition=obj.composition
+if(['mask','rise','zoom','scroll'].includes(obj.effect))d.effect=obj.effect
+d.rationale=typeof obj.rationale==='string'?obj.rationale.slice(0,220):''}
 for(let k of keys)if(k!=='link'&&!(d.business&&['one','two','three','cta','how','faq','answer'].includes(k))&&typeof obj[k]==='string'&&obj[k])d[k]=obj[k]
-sync();msg('Textos criados com IA local.')
+sync();msg('IA local · '+(compositions[d.composition]||'Clássica')+' '+(d.rationale||''))
 }catch{msg('Modelo local aplicado. IA do navegador indisponível.')}finally{session?.destroy();$('generate').disabled=false;document.querySelector('section').scrollIntoView()}}
 msg(window.LanguageModel?'IA local sujeita à disponibilidade':'Modo modelos • IA do navegador indisponível')

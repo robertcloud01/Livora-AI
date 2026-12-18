@@ -10,7 +10,7 @@ const make=html=>new JSDOM(html,{url:'https://example.org/admin',runScripts:'out
  w.HTMLElement.prototype.scrollIntoView=()=>{}
 }}).window
 const w=make(read('ui/index.html'))
-const code=['public/modules','public/labs','public/business','ui/business-editor','ui/fonts','ui/runtime','ui/app','ui/studio'].map(x=>read(x+'.js')).join('\n')
+const code=['public/assets/looks','public/atelier','ui/direction','public/modules','public/labs','public/business','ui/business-editor','ui/fonts','ui/runtime','ui/app','ui/studio'].map(x=>read(x+'.js')).join('\n')
 w.eval(code+'\nwindow.go=async brief=>{d.brief=brief;local();applyBrief();sync();await buildApp(true);return [$("appTester").srcdoc,await kitData(),readBusiness()]}')
 const tick=()=>new Promise(r=>setTimeout(r,10))
 for(const [brief,kind,amount] of [
