@@ -59,6 +59,25 @@ $('generate').onclick=async()=>{
 if(!d.brand.trim()||!d.brief.trim())return msg('Preencha a marca e o projeto.')
 const newBrief=d.artBrief!==d.brief;d.lab=detectLab(d.brief);local();if(d.lab){delete d.look;delete d.module;delete d.composition}if(!d.lab){applyBrief();if(d.artBrief!==d.brief)direct(pickCollection(d.brief));d.artBrief=d.brief}sync();$('generate').disabled=true;let session
 try{
+if($('survey')?.checked&&location.pathname==='/admin'){
+ if(!conf.web){msg('Direção local aplicada. Pesquisa indisponível sem chave no servidor.');return}
+ if(confirm('Enviar briefing, nicho e notas à OpenAI para pesquisa paga e aplicar a direção sugerida?')){
+ const draft=d,snapshot=JSON.stringify(d)
+ msg('Comparando direções de arte e referências…')
+ try{
+ const {design,links}=await post('research',{prompt:[d.brief,d.niche,d.refs].join('\n').slice(0,3500)})
+ if(draft!==d||JSON.stringify(d)!==snapshot){msg('Projeto alterado durante a busca. Mantive suas edições.');return}
+ if(!Array.isArray(links)||!links.length||!design?.analysis)throw Error('Sem fontes verificáveis.')
+ const mode=({split:2,poster:4,center:0})[design.layout]
+ if(Number.isInteger(mode))d.composition=mode
+ if(/^#[a-f0-9]{6}$/i.test(design.color))d.color=design.color
+ if([0,1,2].includes(design.style))d.style=design.style
+ for(const k of ['title','intro'])if(typeof design[k]==='string'&&design[k].trim())d[k]=design[k]
+ d.refs=[d.refs,design.analysis,...links].join('\n')
+ d.promptbox=String(design.image||'').slice(0,2000)
+ sync();msg('Direção aplicada. Confira as '+links.length+' fontes nas referências.');return
+ }catch(e){msg('Direção local mantida. '+e.message);return}
+ }}
 let opt={expectedOutputs:[{type:'text',languages:['pt']}]}
 let state=window.LanguageModel?await LanguageModel.availability(opt):'unavailable';if(state==='unavailable'||(state==='downloadable'&&!confirm('Baixar o modelo de IA do navegador? O download pode consumir vários GB.')))throw Error()
 msg('Escrevendo com a IA local…');session=await LanguageModel.create(opt)

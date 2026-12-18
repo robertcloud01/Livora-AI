@@ -117,7 +117,7 @@ const errors=checkPage()
 if(errors.length){if(testing)toggleTest(false);tab(3);$('checklist').textContent=errors.join('\n');$('checklist').scrollIntoView({block:'nearest'});return}
 try{
 if(d.lab==='lum'&&!lampSource){const r=await fetch('/assets/lamp.js');if(!r.ok)throw Error();lampSource=await r.text()}
-let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([page()],{type:'text/html;charset=utf-8'}));a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([await portable(page())],{type:'text/html;charset=utf-8'}));a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }catch{alert('Não foi possível montar a página. Confira a conexão e tente novamente.')}}
 function checkPage(){
 let issues=[]

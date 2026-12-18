@@ -22,3 +22,12 @@ header{position:relative;color:#fbfaff;height:86px;width:min(100%,1740px);margin
 .art2 span,.art5 span,.art11 span{font-size:2cqw}
 @media(min-width:950px){#cards{grid-template-columns:repeat(12,minmax(0,1fr))}#cards .card{grid-column:span 4}#cards .folio:nth-child(5n+1){grid-column:span 7}#cards .folio:nth-child(5n+2){grid-column:span 5}#cards .folio:nth-child(5n+1) .artboard{aspect-ratio:1.9}}
 @media(prefers-reduced-motion:no-preference){.folio:hover img{scale:1.065}}
+body:before,.hero{background:#080911}
+.hero em,.logo svg{color:#d6ff62;fill:#d6ff62}
+#threads{inset:0;opacity:.6}.hero .badge b{background:#d6ff62;color:#0c0c12}
+#showcase{margin:5vw auto 6vw;display:grid;grid-template-columns:2fr 3fr;align-items:center;gap:4vw}
+#showcase h2{font:500 clamp(55px,6.9vw,122px)/.9 'Instrument Serif',Georgia;letter-spacing:-.045em;margin:28px 0}
+#showcase p{max-width:32ch;font-size:18px;line-height:1.5;margin-bottom:28px}
+#showcase iframe{width:100%;height:clamp(560px,50vw,720px);border:none;background:#080911}
+#showcase small{font:12px monospace;letter-spacing:.12em}
+@media(max-width:820px){#showcase{grid-template-columns:1fr;margin-block:55px}#showcase iframe{height:610px}}

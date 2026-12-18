@@ -65,3 +65,4 @@ f.srcdoc='<!doctype html>'+base+'<body data-bridge>'+labMarkup(id,labs[id][2],la
 window.addEventListener('message',e=>receiveFile(e,$('demo').querySelector('iframe')))
 function observeCards(){coverResize.disconnect();all('.labcover').forEach(x=>{coverResize.observe(x);let f=x.querySelector('iframe');showLab(f,f.dataset.lab,true)})}
 new MutationObserver(observeCards).observe($('cards'),{childList:true});observeCards()
+$('openNoise').onclick=()=>{example=7;let f=$('demo').querySelector('iframe');f.removeAttribute('srcdoc');f.src='/assets/look7.html';$('demo').showModal()}

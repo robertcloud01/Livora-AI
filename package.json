@@ -9,8 +9,11 @@
     "test": "node scripts/validate-artifact.mjs && node scripts/test.mjs && node scripts/vercel-test.mjs && node scripts/interaction-test.mjs && node scripts/business-test.mjs && node scripts/kit-test.mjs && node scripts/editor-test.mjs && node scripts/collection-test.mjs"
   },
   "dependencies": {
+    "@react-three/fiber": "^9.8.2",
     "esbuild": "^0.25.12",
     "fflate": "^0.8.2",
+    "gsap": "^3.15.1",
+    "motion": "^15.0.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.180.0"

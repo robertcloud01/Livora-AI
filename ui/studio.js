@@ -21,17 +21,17 @@ doc.querySelectorAll('.btn').forEach(x=>mark(x,'cta'))
 doc.querySelectorAll('h3').forEach((x,i)=>mark(x,keys[3+i]))
 for(let i of d.order){let el=find('#s'+(i+1));if(el){let h=el.querySelector('h2');h.textContent=d.labels[i];mark(h,'l'+i);find('#s6').before(el)}}
 doc.querySelectorAll('nav a').forEach(a=>a.textContent=d.labels[Number(a.getAttribute('href').slice(2))-1])
-finishPage(doc,editable,test);artDirection(doc,editable);return '<!doctype html>'+doc.documentElement.outerHTML}
+finishPage(doc,editable,test);artDirection(doc,editable);signature(doc,editable);return '<!doctype html>'+doc.documentElement.outerHTML}
 function field(k){tab(k==='brand'?0:1);let el=$(k==='brand'?'brand':'edit')
 if(k!=='brand'){$('edit').open=true;el=k.startsWith('l')&&k!=='link'?$(k):$('fields').querySelectorAll('textarea')[keys.indexOf(k)]}
 el.focus();el.select();el.scrollIntoView({block:'center'})}
 function wire(){
 let doc=frame.contentDocument
-doc.onclick=e=>{if(e.target.closest('#experiencia')){toggleTest(true);return}let item=e.target.closest('[data-key]'),a=e.target.closest('a');if(a)e.preventDefault()
+doc.onclick=e=>{if(e.target.closest('#experiencia,.pins,.object-view')){toggleTest(true);return}let item=e.target.closest('[data-key]'),a=e.target.closest('a');if(a)e.preventDefault()
 if(item){e.preventDefault();document.body.classList.remove('hide');document.querySelector('#expand span').textContent='Expandir';field(item.dataset.key)}
 else if(a)doc.getElementById(a.getAttribute('href').slice(1))?.scrollIntoView()}}
 $('editnow').onclick=()=>field('title');$('contact').onclick=()=>field('link')
-function controls(){$('collection').value=d.look??-1;$('compo').value=d.composition??-1;updateStudio();displayBusiness();
+function controls(){$('moving').checked=d.movement!==false;$('sculpt').checked=d.sculpture!==false;$('speedBits').value=d.motionSpeed||5;$('signoff').value=d.signoff||'';$('collection').value=d.look??-1;$('compo').value=d.composition??-1;updateStudio();displayBusiness();
 for(let k in defaults)$(k).value=d[k]
 $('parts').replaceChildren()
 if(d.module){let label=document.createElement('label');label.innerHTML='<input type=checkbox style="width:auto"> Seletor interativo do modelo';label.firstChild.checked=d.showModule!==false;label.firstChild.onchange=e=>{d.showModule=e.target.checked;draw()};$('parts').append(label)
@@ -44,7 +44,7 @@ for(let [j,i] of [...d.order,6].entries()){
 let row=document.createElement('div');row.className='layer';row.innerHTML='<input type=checkbox aria-label="Mostrar seção"><span></span>'
 row.querySelector('span').textContent=d.labels[i];let box=row.firstChild;box.checked=d.on[i];box.onchange=()=>{d.on[i]=box.checked;draw()}
 if(i!==6){
-for(let dir of [-1,1]){let b=document.createElement('button');b.textContent=dir<0?'↑':'↓';b.disabled=j+dir<0||j+dir>3;b.onclick=()=>{let arr=d.order;[arr[j],arr[j+dir]]=[arr[j+dir],arr[j]];controls();draw()};row.append(b)}
+for(let dir of [-1,1]){let b=document.createElement('button');b.textContent=dir<0?'↑':'↓';b.disabled=j+dir<0||j+dir>3;b.onclick=()=>{d.customOrder=true;let arr=d.order;[arr[j],arr[j+dir]]=[arr[j+dir],arr[j]];controls();draw()};row.append(b)}
 let l=document.createElement('label'),input=document.createElement('input');l.textContent='Título da seção '+(j+1);input.id='l'+i;input.value=d.labels[i];input.oninput=()=>{row.querySelector('span').textContent=d.labels[i]=input.value;draw()};l.append(input);$('headings').append(l)}
 $('parts').append(row)}
 $('sample').hidden=!pic;if(pic)$('sample').src=pic;galleries()}
@@ -69,7 +69,7 @@ if(['split','poster','center'].includes(x.layout))d.layout=x.layout
 if(/^#[a-f0-9]{6}$/i.test(x.color))d.color=x.color
 if([0,1,2].includes(x.style))d.style=x.style
 for(let k of ['title','intro'])if(typeof x[k]==='string')d[k]=x[k]
-d.promptbox=String(x.image||'').slice(0,2000);d.refs+='\n'+x.analysis+'\n'+links.join('\n');sync();$('apply').hidden=true}
+d.promptbox=String(x.image||'').slice(0,2000);d.composition=({split:2,poster:4,center:0})[x.layout]??d.composition;d.refs+='\n'+x.analysis+'\n'+links.join('\n');sync();$('apply').hidden=true}
 }catch(e){$('webstate').textContent=e.message}finally{$('research').disabled=false}}
 $('compose').onclick=()=>{$('promptbox').value=d.promptbox=('Editorial hero photograph, 16:9, '+d.brief+'. '+d.tag+'. Subject on the right, negative space on left, soft directional lighting, accent '+d.color+', no lettering, no logos, no watermark.').slice(0,2000);draw()}
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(d.promptbox);$('hfstate').textContent='Prompt copiado.'}catch{$('promptbox').select();$('hfstate').textContent='Pressione Ctrl+C.'}}

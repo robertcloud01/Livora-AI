@@ -137,7 +137,7 @@ let h=files['index.html'].replace('<link rel=stylesheet href="/client.css">',()=
 $('appTester').srcdoc=h;$('kitDialog').showModal();el.textContent='Sessão de teste iniciada. Os dados serão descartados ao fechar.'}
 else{
 let {pack}=await import('/assets/zip.js')
-files['config.json']=JSON.stringify(s,null,2)
+files['site.html']=await portable(files['site.html']);files['config.json']=JSON.stringify(s,null,2)
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([pack(files)],{type:'application/zip'}));a.download='Livora-app.zip';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);el.textContent='ZIP gerado com servidor, banco, cliente e instruções de publicação.'}}
 catch(e){el.textContent=e.message}}
 function applyBrief(){

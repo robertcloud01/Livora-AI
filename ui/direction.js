@@ -13,6 +13,8 @@ const choices=list.map(x=>x.split(' / '))
 const mode=example?layout:/cinema|imersiv/i.test(d.brief)?4:/editorial/i.test(d.brief)?1:/minimalis/i.test(d.brief)?2:layout
 Object.assign(d,{look:i,composition:mode,font,bodyFace:'DM Sans',style:[1,2].includes(layout)?2:0,color:'#'+color,effect:['mask','rise','zoom','mask','zoom'][mode],size:[10,8,7,8,9][mode],radius:2,layout:'split',alt:tag,module:'look'+i,showModule:true,options:[heading,'Selecione uma opção para explorar.',...choices.flat()],lab:''})
 if(example){
+d.on[4]=false;d.on[3]=[3,8,10].includes(i);d.on[1]=![2,6,7,9].includes(i)
+d.on[2]=![3,8,10].includes(i)
 pic=''
 Object.assign(d,{brand,tag,title,intro,one:choices[0][1],two:choices[1][1],three:choices[2][1],cta:['Agendar test-drive','Consultar tamanhos','Pedir amostra','Falar com a equipe','Consultar missão','Visitar o projeto','Marcar apresentação','Solicitar faixa','Agendar horário','Consultar expedições','Agendar treino','Pedir catálogo'][i],about:choices.map(a=>a[1]+' — '+a[2]).join(' '),how:'Indique sua escolha e envie suas dúvidas pelo formulário abaixo.',faq:'Como falar com '+brand+'?',answer:'Escolha o assunto e deixe uma mensagem no final da página.',end:'Contato · '+brand})
 d.labels[1]=['Modos','Peças','Notas','Talhões','Etapas','Ambientes','Mecanismo','Frequências','Acabamentos','Luz','Sessão','Tecidos'][i]
@@ -31,7 +33,10 @@ d.options=['Seleção de '+d.brand,'Confira os itens disponíveis.',...[0,1,2].f
 function artControls(){
 const box=document.createElement('details')
 box.innerHTML='<summary>Direção de arte</summary><label>Coleção visual<select id=collection></select></label><label>Composição<select id=compo></select></label><p>Trocar a coleção atualiza cores, fontes e seletor. Sua foto tem prioridade sobre a capa sugerida.</p>'
+box.insertAdjacentHTML('beforeend','<label>Assinatura do rodapé<input id=signoff maxlength=100></label><label><input style="width:auto" id=moving type=checkbox> Movimento e botão React Bits</label><label>Duração da volta em segundos<input type=range min=2 max=12 id=speedBits></label><label><input style="width:auto" type=checkbox id=sculpt> 3D em VØLT, Aether, Orbital e Monolith</label>')
+if(location.pathname==='/admin')box.insertAdjacentHTML('beforeend','<label><input id=survey type=checkbox style="width:auto"> Pesquisar ao gerar e aplicar a direção sugerida (API paga)</label>')
 $('generate').before(box)
+for(const [id,key] of [['moving','movement'],['sculpt','sculpture'],['speedBits','motionSpeed'],['signoff','signoff']])$(id).oninput=e=>{d[key]=e.target.type==='checkbox'?e.target.checked:e.target.value;draw()}
 $('collection').add(new Option('Sem coleção','-1'))
 collections.forEach((r,i)=>$('collection').add(new Option(r[0]+' · '+r[1],i)))
 compositions.forEach((r,i)=>$('compo').add(new Option(r,i)))
